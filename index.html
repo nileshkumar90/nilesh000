@@ -1,0 +1,2396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BCECE LE - 3D Educational Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #3a86ff;
+            --primary-dark: #2667cc;
+            --primary-light: #a6c8ff;
+            --secondary: #2ec4b6;
+            --accent: #ff9f1c;
+            --dark: #1a1a2e;
+            --darker: #16213e;
+            --light: #f8f9fa;
+            --lighter: #e9ecef;
+            --gray: #6c757d;
+            --success: #38b000;
+            --warning: #ffaa00;
+            --danger: #ef476f;
+            --radius: 0.5rem;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: var(--dark);
+            background-color: var(--light);
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+            perspective: 1000px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        /* 3D Background Elements */
+        .three-d-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .shape {
+            position: absolute;
+            opacity: 0.1;
+            animation: float 15s infinite ease-in-out;
+        }
+
+        .shape-1 {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: var(--primary);
+            top: 10%;
+            left: 5%;
+            animation-delay: 0s;
+        }
+
+        .shape-2 {
+            width: 200px;
+            height: 200px;
+            background: var(--secondary);
+            bottom: 15%;
+            right: 10%;
+            animation-delay: 2s;
+            transform: rotate(45deg);
+        }
+
+        .shape-3 {
+            width: 250px;
+            height: 250px;
+            background: var(--accent);
+            top: 50%;
+            left: 80%;
+            animation-delay: 4s;
+            border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+        }
+
+        /* Notification Bar */
+        .notification-bar {
+            background-color: var(--accent);
+            color: white;
+            padding: 0.5rem 0;
+            text-align: center;
+            font-weight: 500;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .notification-bar a {
+            color: white;
+            text-decoration: underline;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        /* Header Styles */
+        header {
+            background-color: var(--darker);
+            color: white;
+            padding: 1rem 0;
+            position: sticky;
+            top: 32px;
+            z-index: 100;
+            box-shadow: var(--shadow);
+            transform-style: preserve-3d;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-decoration: none;
+            color: white;
+            transform: translateZ(10px);
+        }
+
+        .logo-icon {
+            color: var(--primary);
+            font-size: 1.75rem;
+        }
+
+        .logo-badge {
+            background-color: var(--primary);
+            color: white;
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 1rem;
+            margin-left: 0.5rem;
+            vertical-align: super;
+        }
+
+        /* Navigation */
+        .nav-container {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 0;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+        }
+
+        nav a:hover {
+            color: var(--primary-light);
+        }
+
+        nav a.active {
+            color: var(--primary);
+        }
+
+        nav a.active::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            bottom: 0;
+            left: 0;
+            background-color: var(--primary);
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Auth Buttons */
+        .auth-buttons {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .auth-btn {
+            padding: 0.5rem 1.25rem;
+            border-radius: var(--radius);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            transform: translateZ(10px);
+        }
+
+        .login-btn {
+            background-color: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .login-btn:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .signup-btn {
+            background-color: var(--primary);
+            color: white;
+            border: 2px solid var(--primary);
+        }
+
+        .signup-btn:hover {
+            background-color: var(--primary-dark);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 100%);
+            color: white;
+            padding: 6rem 0 4rem;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+            transform-style: preserve-3d;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiPjxkZWZzPjxwYXR0ZXJuIGlkPSJwYXR0ZXJuIiB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHBhdHRlcm5Vbml0cz0idXNlclNwYWNlT25Vc2UiIHBhdHRlcm5UcmFuc2Zvcm09InJvdGF0ZSg0NSkiPjxyZWN0IHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjAzKSIvPjwvcGF0dGVybj48L2RlZnM+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0idXJsKCNwYXR0ZXJuKSIvPjwvc3ZnPg==');
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+            animation: fadeIn 1s ease-out;
+            transform: translateZ(30px);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero h1 {
+            font-size: 2.8rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+        }
+
+        .hero h1 span {
+            color: var(--primary-light);
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: #e2e8f0;
+            margin-bottom: 2.5rem;
+            opacity: 0.9;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* 3D Cube */
+        .cube-container {
+            width: 200px;
+            height: 200px;
+            margin: 2rem auto;
+            perspective: 800px;
+            transform-style: preserve-3d;
+        }
+
+        .cube {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transform: rotateX(-15deg) rotateY(15deg);
+            animation: rotate 20s infinite linear;
+        }
+
+        .cube-face {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+            font-weight: 700;
+            backdrop-filter: blur(5px);
+            color: white;
+        }
+
+        .front { transform: translateZ(100px); }
+        .back { transform: translateZ(-100px) rotateY(180deg); }
+        .left { transform: translateX(-100px) rotateY(-90deg); }
+        .right { transform: translateX(100px) rotateY(90deg); }
+        .top { transform: translateY(-100px) rotateX(90deg); }
+        .bottom { transform: translateY(100px) rotateX(-90deg); }
+
+        @keyframes rotate {
+            0% { transform: rotateX(-15deg) rotateY(0deg); }
+            100% { transform: rotateX(-15deg) rotateY(360deg); }
+        }
+
+        /* Search Section */
+        .search-section {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            max-width: 800px;
+            margin: -2rem auto 3rem;
+            position: relative;
+            z-index: 2;
+            animation: slideUp 0.8s ease-out;
+            transform: translateZ(20px);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .search-container {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 0.75rem 1.25rem;
+            border: 2px solid var(--lighter);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(58, 134, 255, 0.2);
+        }
+
+        /* Button Styles */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            background-color: var(--primary);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius);
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+            white-space: nowrap;
+            transform: translateZ(5px);
+        }
+
+        .btn:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px) translateZ(10px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary);
+        }
+
+        .btn-secondary:hover {
+            background-color: #25a99a;
+        }
+
+        .btn-accent {
+            background-color: var(--accent);
+        }
+
+        .btn-accent:hover {
+            background-color: #e68a00;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-icon {
+            padding: 0.75rem;
+            border-radius: 50%;
+        }
+
+        /* Stats Section */
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 4rem;
+        }
+
+        .stat-card {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+            transition: var(--transition);
+            transform-style: preserve-3d;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px) translateZ(10px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Subjects Grid */
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .section-title h2 {
+            font-size: 2rem;
+            color: var(--darker);
+            margin-bottom: 1rem;
+        }
+
+        .section-title h2 span {
+            color: var(--primary);
+        }
+
+        .section-title p {
+            color: var(--gray);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 4px;
+            background-color: var(--primary);
+            margin: 1.5rem auto 0;
+            border-radius: 2px;
+        }
+
+        .filter-controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1.25rem;
+            background-color: var(--lighter);
+            border: none;
+            border-radius: 2rem;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .filter-btn.active {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .filter-btn:hover:not(.active) {
+            background-color: #e2e8f0;
+        }
+
+        .subjects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 4rem;
+        }
+
+        .subject-card {
+            background-color: white;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            transform-style: preserve-3d;
+        }
+
+        .subject-card:hover {
+            transform: translateY(-5px) rotateY(5deg) translateZ(10px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .subject-card-header {
+            padding: 1.5rem;
+            background-color: var(--primary);
+            color: white;
+            position: relative;
+        }
+
+        .subject-card-header h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .subject-card-header p {
+            opacity: 0.9;
+            font-size: 0.9rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .subject-card-icon {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 3rem;
+            opacity: 0.2;
+        }
+
+        .subject-card-body {
+            padding: 1.5rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .subject-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        .subject-links {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-top: auto;
+        }
+
+        .subject-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            border-radius: var(--radius);
+            background-color: var(--lighter);
+            text-decoration: none;
+            color: var(--dark);
+            transition: var(--transition);
+        }
+
+        .subject-link:hover {
+            background-color: #e2e8f0;
+            color: var(--primary);
+        }
+
+        .subject-link i {
+            width: 24px;
+            text-align: center;
+            color: var(--primary);
+        }
+
+        .subject-link-badge {
+            margin-left: auto;
+            padding: 0.25rem 0.5rem;
+            background-color: var(--primary-light);
+            color: var(--primary-dark);
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* PYQ Section */
+        .pyq-section {
+            background-color: white;
+            padding: 3rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 3rem;
+        }
+
+        .pyq-years {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .pyq-year {
+            background-color: var(--lighter);
+            padding: 1rem;
+            border-radius: var(--radius);
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .pyq-year:hover {
+            background-color: var(--primary-light);
+            color: var(--primary-dark);
+        }
+
+        .pyq-year a {
+            text-decoration: none;
+            color: inherit;
+            font-weight: 500;
+            display: block;
+        }
+
+        /* Featured Resources */
+        .featured-section {
+            background-color: var(--darker);
+            color: white;
+            padding: 4rem 0;
+            margin: 4rem 0;
+        }
+
+        .featured-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .featured-card {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius);
+            padding: 2rem;
+            transition: var(--transition);
+        }
+
+        .featured-card:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: translateY(-5px);
+        }
+
+        .featured-card h3 {
+            margin-bottom: 1rem;
+            color: white;
+        }
+
+        .featured-card p {
+            color: #cbd5e1;
+            margin-bottom: 1.5rem;
+        }
+
+        /* AI Resources Section */
+        .ai-section {
+            background-color: #f8f9fa;
+            padding: 4rem 0;
+            margin: 4rem 0;
+        }
+
+        .ai-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .ai-card {
+            background-color: white;
+            border-radius: var(--radius);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .ai-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .ai-card h3 {
+            margin-bottom: 1rem;
+            color: var(--darker);
+        }
+
+        .ai-card p {
+            color: var(--gray);
+            margin-bottom: 1.5rem;
+        }
+
+        .ai-card i {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        /* About Section */
+        .about-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 3rem;
+            margin-bottom: 4rem;
+        }
+
+        .about-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .about-content h2 {
+            margin-bottom: 1.5rem;
+            color: var(--darker);
+        }
+
+        .about-content h2 span {
+            color: var(--primary);
+        }
+
+        .about-content p {
+            margin-bottom: 1rem;
+            line-height: 1.7;
+        }
+
+        .developer-card {
+            background-color: white;
+            padding: 2rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .developer-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 1rem;
+            border: 4px solid var(--primary-light);
+        }
+
+        .developer-card h3 {
+            margin-bottom: 0.5rem;
+            color: var(--darker);
+        }
+
+        .developer-title {
+            color: var(--gray);
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .developer-social {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .developer-social a {
+            color: var(--gray);
+            font-size: 1.25rem;
+            transition: var(--transition);
+        }
+
+        .developer-social a:hover {
+            color: var(--primary);
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--darker);
+            color: white;
+            padding: 4rem 0 2rem;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-col h3 {
+            color: white;
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.75rem;
+        }
+
+        .footer-links a {
+            color: #cbd5e1;
+            text-decoration: none;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary-light);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 2rem;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        /* Back to Top Button */
+        .back-to-top {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 50px;
+            height: 50px;
+            background-color: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            box-shadow: var(--shadow-lg);
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            z-index: 99;
+        }
+
+        .back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .back-to-top:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-3px);
+        }
+
+        /* Download Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: var(--radius);
+            max-width: 500px;
+            width: 90%;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            transform: translateZ(50px);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        .download-options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .download-option {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border: 1px solid var(--lighter);
+            border-radius: var(--radius);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .download-option:hover {
+            border-color: var(--primary);
+            background-color: var(--lighter);
+        }
+
+        .download-option i {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        /* Syllabus Section */
+        .syllabus-section {
+            background-color: white;
+            padding: 3rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 3rem;
+        }
+
+        .syllabus-categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .syllabus-category {
+            background-color: var(--lighter);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            transition: var(--transition);
+        }
+
+        .syllabus-category:hover {
+            background-color: var(--primary-light);
+            transform: translateY(-3px);
+        }
+
+        .syllabus-category h3 {
+            color: var(--primary-dark);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .syllabus-list {
+            list-style: none;
+        }
+
+        .syllabus-list li {
+            margin-bottom: 0.75rem;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .syllabus-list li:before {
+            content: "•";
+            color: var(--primary);
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+
+        .syllabus-list a {
+            color: var(--dark);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .syllabus-list a:hover {
+            color: var(--primary);
+        }
+
+        /* Login/Signup Modal */
+        .auth-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1001;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .auth-container {
+            background: white;
+            border-radius: var(--radius);
+            width: 90%;
+            max-width: 450px;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            transform-style: preserve-3d;
+            animation: modalAppear 0.5s ease-out forwards;
+        }
+
+        @keyframes modalAppear {
+            from { opacity: 0; transform: translateY(50px) rotateX(30deg); }
+            to { opacity: 1; transform: translateY(0) rotateX(0); }
+        }
+
+        .auth-header {
+            background: var(--primary);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .auth-header h2 {
+            margin-bottom: 0.5rem;
+        }
+
+        .auth-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--lighter);
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 1rem;
+            text-align: center;
+            background: var(--lighter);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .auth-tab.active {
+            background: white;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .auth-form {
+            padding: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--lighter);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(58, 134, 255, 0.2);
+        }
+
+        .auth-btn {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .auth-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: var(--gray);
+        }
+
+        .auth-footer a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 992px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .search-container {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .notification-bar {
+                font-size: 0.9rem;
+                padding: 0.5rem 1rem;
+            }
+            
+            header {
+                top: 28px;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            nav {
+                position: fixed;
+                top: 80px;
+                left: -100%;
+                width: 80%;
+                max-width: 300px;
+                height: calc(100vh - 80px);
+                background-color: var(--darker);
+                padding: 2rem;
+                transition: var(--transition);
+                z-index: 1000;
+                box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            }
+            
+            nav.active {
+                left: 0;
+            }
+            
+            nav ul {
+                flex-direction: column;
+                gap: 1.5rem;
+                margin-top: 2rem;
+            }
+            
+            .auth-buttons {
+                display: none;
+            }
+            
+            .hero {
+                padding: 5rem 0 3rem;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .hero p {
+                font-size: 1.1rem;
+            }
+            
+            .hero-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 1rem;
+            }
+            
+            .stats-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .subjects-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .pyq-years {
+                grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            }
+            
+            .syllabus-categories {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* New Styles for Enhanced Download Section */
+        .download-view-options {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .download-view-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem;
+            border-radius: var(--radius);
+            background-color: var(--lighter);
+            cursor: pointer;
+            transition: var(--transition);
+            border: 2px solid transparent;
+        }
+
+        .download-view-btn:hover {
+            background-color: var(--primary-light);
+            border-color: var(--primary);
+        }
+
+        .download-view-btn i {
+            font-size: 1.25rem;
+        }
+
+        /* Animation for new elements */
+        .fade-in {
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        /* Enhanced subject card styling */
+        .subject-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .subject-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary-light) 0%, transparent 100%);
+            opacity: 0;
+            transition: var(--transition);
+            z-index: 0;
+        }
+
+        .subject-card:hover::before {
+            opacity: 0.1;
+        }
+    </style>
+</head>
+<body>
+    <!-- 3D Background Elements -->
+    <div class="three-d-bg">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+    
+    <!-- Notification Bar -->
+    <div class="notification-bar">
+        🎉 New PYQs for 2025 added! <a href="#pyq">Check them out now</a>
+    </div>
+    
+    <!-- Header -->
+    <header>
+        <div class="container header-container">
+            <a href="#" class="logo">
+                <i class="fas fa-book-open logo-icon"></i>
+                <span>BCECE <span class="logo-badge">LE</span></span>
+            </a>
+            
+            <div class="nav-container">
+                <nav id="mainNav">
+                    <ul>
+                        <li><a href="#home" class="active"><i class="fas fa-home"></i> Home</a></li>
+                        <li><a href="#subjects"><i class="fas fa-book"></i> Subjects</a></li>
+                        <li><a href="#pyq"><i class="fas fa-question-circle"></i> PYQs</a></li>
+                        <li><a href="#ai"><i class="fas fa-robot"></i> AI Resources</a></li>
+                        <li><a href="#syllabus"><i class="fas fa-laptop"></i> Syllabus</a></li>
+                        <li><a href="#about"><i class="fas fa-info-circle"></i> About</a></li>
+                    </ul>
+                </nav>
+                 
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <div class="hero-badge">BCECE LE - Computer Engineering</div>
+            <h1>Advanced Resources for <span>BCECE LE</span> Students</h1>
+            <p>Comprehensive collection of PYQs, study materials, and notes specifically tailored for BCECE Lateral Entry Computer Engineering program</p>
+            <div class="hero-buttons">
+                <a href="#subjects" class="btn">
+                    <i class="fas fa-book"></i> Browse Subjects
+                </a>
+                <a href="#pyq" class="btn btn-secondary">
+                    <i class="fas fa-question-circle"></i> PYQs Collection
+                </a>
+                <a href="#ai" class="btn btn-accent">
+                    <i class="fas fa-robot"></i> AI Resources
+                </a>
+            </div>
+        </div>
+        
+        <!-- 3D Cube -->
+        <div class="cube-container">
+            <div class="cube">
+                <div class="cube-face front"><i class="fas fa-robot"></i></div>
+                <div class="cube-face back"><i class="fas fa-book"></i></div>
+                <div class="cube-face left"><i class="fas fa-laptop-code"></i></div>
+                <div class="cube-face right"><i class="fas fa-graduation-cap"></i></div>
+                <div class="cube-face top"><i class="fas fa-brain"></i></div>
+                <div class="cube-face bottom"><i class="fas fa-microchip"></i></div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Search Section -->
+    <section class="search-section">
+        <div class="search-container">
+            <input type="text" class="search-input" placeholder="Search for subjects, notes, or PYQs...">
+            <button class="btn btn-icon">
+                <i class="fas fa-search"></i>
+            </button>
+        </div>
+    </section>
+    
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Stats Section -->
+        <section class="stats-section">
+            <div class="stat-card">
+                <div class="stat-number">35+</div>
+                <div class="stat-label">Subjects</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">850+</div>
+                <div class="stat-label">PDF Resources</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">12+</div>
+                <div class="stat-label">Years Coverage</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">24/7</div>
+                <div class="stat-label">Access Available</div>
+            </div>
+        </section>
+        
+        <!-- Subjects Grid -->
+        <section id="subjects">
+            <div class="section-title">
+                <h2>BCECE LE <span>Subject Categories</span></h2>
+                <p>Browse through our comprehensive collection of subjects specifically curated for BCECE Lateral Entry students</p>
+            </div>
+            
+            <div class="filter-controls">
+                <button class="filter-btn active" data-filter="all">All Subjects</button>
+                <button class="filter-btn" data-filter="core">Core Subjects</button>
+                <button class="filter-btn" data-filter="bcece">BCECE LE</button>
+                <button class="filter-btn" data-filter="ai-tech">AI & Emerging Tech</button>
+            </div>
+            
+            <div class="subjects-grid">
+                <!-- Engineering Mathematics -->
+                <div class="subject-card" data-category="bcece">
+                    <div class="subject-card-header">
+                        <h3>Engineering Mathematics</h3>
+                        <p>Mathematical foundations for engineering</p>
+                        <i class="fas fa-square-root-alt subject-card-icon"></i>
+                    </div>
+                    <div class="subject-card-body">
+                        <div class="subject-meta">
+                            <span><i class="fas fa-file-pdf"></i> 15 Resources</span>
+                            <span><i class="fas fa-calendar-alt"></i> Updated: 2025</span>
+                        </div>
+                        <div class="subject-links">
+                            <a href="#" class="subject-link" onclick="showDownloadModal('Engineering Mathematics Complete Notes')">
+                                <i class="fas fa-file-pdf"></i> Complete Notes
+                                <span class="subject-link-badge">New</span>
+                            </a>
+                            <a href="#" class="subject-link" onclick="showDownloadModal('Engineering Mathematics PYQs')">
+                                <i class="fas fa-question-circle"></i> PYQs (2015-2025)
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Mechanics -->
+                <div class="subject-card" data-category="bcece">
+                    <div class="subject-card-header">
+                        <h3>Mechanics</h3>
+                        <p>Engineering mechanics principles</p>
+                        <i class="fas fa-cogs subject-card-icon"></i>
+                    </div>
+                    <div class="subject-card-body">
+                        <div class="subject-meta">
+                            <span><i class="fas fa-file-pdf"></i> 12 Resources</span>
+                            <span><i class="fas fa-calendar-alt"></i> Updated: 2025</span>
+                        </div>
+                        <div class="subject-links">
+                            <a href="#" class="subject-link" onclick="showDownloadModal('Mechanics Complete Notes')">
+                                <i class="fas fa-file-pdf"></i> Complete Notes
+                            </a>
+                            <a href="#" class="subject-link" onclick="showDownloadModal('Mechanics PYQs')">
+                                <i class="fas fa-question-circle"></i> PYQs (2015-2025)
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Technical English -->
+                <div class="subject-card" data-category="bcece">
+                    <div class="subject-card-header">
+                        <h3>Technical English</h3>
+                        <p>Communication skills for engineers</p>
+                        <i class="fas fa-language subject-card-icon"></i>
+                    </div>
+                    <div class="subject-card-body">
+                        <div class="subject-meta">
+                            <span><i class="fas fa-file-pdf"></i> 8 Resources</span>
+                            <span><i class="fas fa-calendar-alt"></i> Updated: 2025</span>
+                        </div>
+                        <div class="subject-links">
+                            <a href="#" class="subject-link" onclick="showDownloadModal('Technical English Complete Notes')">
+                                <i class="fas fa-file-pdf"></i> Complete Notes
+                            </a>
+                            <a href="#" class="subject-link" href="#" onclick="showDownloadModal  ('Technical English PYQs')">
+                                <i class="fas fa-question-circle"></i> PYQs (2015-2025)
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Artificial Intelligence -->
+                <div class="subject-card" data-category="ai-tech">
+                    <div class="subject-card-header">
+                        <h3>Artificial Intelligence</h3>
+                        <p>Fundamentals of AI and ML</p>
+                        <i class="fas fa-robot subject-card-icon"></i>
+                    </div>
+                    <div class="subject-card-body">
+                        <div class="subject-meta">
+                            <span><i class="fas fa-file-pdf"></i> 18 Resources</span>
+                            <span><i class="fas fa-calendar-alt"></i> Updated: 2023</span>
+                        </div>
+                        <div class="subject-links">
+                            <a href="#" class="subject-link" onclick="showDownloadModal('AI Complete Notes')">
+                                <i class="fas fa-file-pdf"></i> Complete Notes
+                            </a>
+                            <a href="#" class="subject-link" onclick="showDownloadModal('AI PYQs')">
+                                <i class="fas fa-question-circle"></i> PYQs (2015-2023)
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Machine Learning -->
+                <div class="subject-card" data-category="ai-tech">
+                    <div class="subject-card-header">
+                        <h3>Machine Learning</h3>
+                        <p>Algorithms and applications</p>
+                        <i class="fas fa-brain subject-card-icon"></i>
+                    </div>
+                    <div class="subject-card-body">
+                        <div class="subject-meta">
+                            <span><i class="fas fa-file-pdf"></i> 15 Resources</span>
+                            <span><i class="fas fa-calendar-alt"></i> Updated: 2023</span>
+                        </div>
+                        <div class="subject-links">
+                            <a href="#" class="subject-link" onclick="showDownloadModal('ML Complete Notes')">
+                                <i class="fas fa-file-pdf"></i> Complete Notes
+                            </a>
+                            <a href="#" class="subject-link" onclick="showDownloadModal('ML PYQs')">
+                                <i class="fas fa-question-circle"></i> PYQs (2015-2023)
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Data Science -->
+                <div class="subject-card" data-category="ai-tech">
+                    <div class="subject-card-header">
+                        <h3>Data Science</h3>
+                        <p>Data analysis and visualization</p>
+                        <i class="fas fa-chart-bar subject-card-icon"></i>
+                    </div>
+                    <div class="subject-card-body">
+                        <div class="subject-meta">
+                            <span><i class="fas fa-file-pdf"></i> 12 Resources</span>
+                            <span><i class="fas fa-calendar-alt"></i> Updated: 2023</span>
+                        </div>
+                        <div class="subject-links">
+                            <a href="#" class="subject-link" onclick="showDownloadModal('Data Science Complete Notes')">
+                                <i class="fas fa-file-pdf"></i> Complete Notes
+                            </a>
+                            <a href="#" class="subject-link" onclick="showDownloadModal('Data Science PYQs')">
+                                <i class="fas fa-question-circle"></i> PYQs (2015-2023)
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Data Structures -->
+                <div class="subject-card" data-category="core">
+                    <div class="subject-card-header">
+                        <h3>Data Structures</h3>
+                        <p>Organizing and storing data</p>
+                        <i class="fas fa-sitemap subject-card-icon"></i>
+                    </div>
+                    <div class="subject-card-body">
+                        <div class="subject-meta">
+                            <span><i class="fas fa-file-pdf"></i> 20 Resources</span>
+                            <span><i class="fas fa-calendar-alt"></i> Updated: 2024</span>
+                        </div>
+                        <div class="subject-links">
+                            <a href="#" class="subject-link" onclick="showDownloadModal('Data Structures Complete Notes')">
+                                <i class="fas fa-file-pdf"></i> Complete Notes
+                            </a>
+                            <a href="#" class="subject-link" onclick="showDownloadModal('Data Structures PYQs')">
+                                <i class="fas fa-question-circle"></i> PYQs (2015-2024)
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Algorithms -->
+                <div class="subject-card" data-category="core">
+                    <div class="subject-card-header">
+                        <h3>Algorithms</h3>
+                        <p>Problem-solving procedures</p>
+                        <i class="fas fa-calculator subject-card-icon"></i>
+                    </div>
+                    <div class="subject-card-body">
+                        <div class="subject-meta">
+                            <span><i class="fas fa-file-pdf"></i> 18 Resources</span>
+                            <span><i class="fas fa-calendar-alt"></i> Updated: 2024</span>
+                        </div>
+                        <div class="subject-links">
+                            <a href="#" class="subject-link" onclick="showDownloadModal('Algorithms Complete Notes')">
+                                <i class="fas fa-file-pdf"></i> Complete Notes
+                            </a>
+                            <a href="#" class="subject-link" onclick="showDownloadModal('Algorithms PYQs')">
+                                <i class="fas fa-question-circle"></i> PYQs (2015-2024)
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Database Management -->
+                <div class="subject-card" data-category="core">
+                    <div class="subject-card-header">
+                        <h3>Database Management</h3>
+                        <p>Storing and retrieving data</p>
+                        <i class="fas fa-database subject-card-icon"></i>
+                    </div>
+                    <div class="subject-card-body">
+                        <div class="subject-meta">
+                            <span><i class="fas fa-file-pdf"></i> 16 Resources</span>
+                            <span><i class="fas fa-calendar-alt"></i> Updated: 2024</span>
+                        </div>
+                        <div class="subject-links">
+                            <a href="#" class="subject-link" onclick="showDownloadModal('DBMS Complete Notes')">
+                                <i class="fas fa-file-pdf"></i> Complete Notes
+                            </a>
+                            <a href="#" class="subject-link" onclick="showDownloadModal('DBMS PYQs')">
+                                <i class="fas fa-question-circle"></i> PYQs (2015-2024)
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Computer Networks -->
+                <div class="subject-card" data-category="core">
+                    <div class="subject-card-header">
+                        <h3>Computer Networks</h3>
+                        <p>Communication between computers</p>
+                        <i class="fas fa-network-wired subject-card-icon"></i>
+                    </div>
+                    <div class="subject-card-body">
+                        <div class="subject-meta">
+                            <span><i class="fas fa-file-pdf"></i> 14 Resources</span>
+                            <span><i class="fas fa-calendar-alt"></i> Updated: 2024</span>
+                        </div>
+                        <div class="subject-links">
+                            <a href="#" class="subject-link" onclick="showDownloadModal('Networks Complete Notes')">
+                                <i class="fas fa-file-pdf"></i> Complete Notes
+                            </a>
+                            <a href="#" class="subject-link" onclick="showDownloadModal('Networks PYQs')">
+                                <i class="fas fa-question-circle"></i> PYQs (2015-2024)
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Operating Systems -->
+                <div class="subject-card" data-category="core">
+                    <div class="subject-card-header">
+                        <h3>Operating Systems</h3>
+                        <p>System software management</p>
+                        <i class="fas fa-desktop subject-card-icon"></i>
+                    </div>
+                    <div class="subject-card-body">
+                        <div class="subject-meta">
+                            <span><i class="fas fa-file-pdf"></i> 15 Resources</span>
+                            <span><i class="fas fa-calendar-alt"></i> Updated: 2024</span>
+                        </div>
+                        <div class="subject-links">
+                            <a href="#" class="subject-link" onclick="showDownloadModal('OS Complete Notes')">
+                                <i class="fas fa-file-pdf"></i> Complete Notes
+                            </a>
+                            <a href="#" class="subject-link" onclick="showDownloadModal('OS PYQs')">
+                                <i class="fas fa-question-circle"></i> PYQs (2015-2024)
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Software Engineering -->
+                <div class="subject-card" data-category="core">
+                    <div class="subject-card-header">
+                        <h3>Software Engineering</h3>
+                        <p>Systematic software development</p>
+                        <i class="fas fa-code subject-card-icon"></i>
+                    </div>
+                    <div class="subject-card-body">
+                        <div class="subject-meta">
+                            <span><i class="fas fa-file-pdf"></i> 12 Resources</span>
+                            <span><i class="fas fa-calendar-alt"></i> Updated: 2024</span>
+                        </div>
+                        <div class="subject-links">
+                            <a href="#" class="subject-link" onclick="showDownloadModal('SE Complete Notes')">
+                                <i class="fas fa-file-pdf"></i> Complete Notes
+                            </a>
+                            <a href="#" class="subject-link" onclick="showDownloadModal('SE PYQs')">
+                                <i class="fas fa-question-circle"></i> PYQs (2015-2024)
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Add more subject cards to reach 30+ -->
+                <!-- Computer Architecture -->
+                <div class="subject-card" data-category="core">
+                    <div class="subject-card-header">
+                        <h3>Computer Architecture</h3>
+                        <p>Computer system design</p>
+                        <i class="fas fa-microchip subject-card-icon"></i>
+                    </div>
+                    <div class="subject-card-body">
+                        <div class="subject-meta">
+                            <span><i class="fas fa-file-pdf"></i> 10 Resources</span>
+                            <span><i class="fas fa-calendar-alt"></i> Updated: 2024</span>
+                        </div>
+                        <div class="subject-links">
+                            <a href="#" class="subject-link" onclick="showDownloadModal('Architecture Complete Notes')">
+                                <i class="fas fa-file-pdf"></i> Complete Notes
+                            </a>
+                            <a href="#" class="subject-link" onclick="showDownloadModal('Architecture PYQs')">
+                                <i class="fas fa-question-circle"></i> PYQs (2015-2024)
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Web Technologies -->
+                <div class="subject-card" data-category="core">
+                    <div class="subject-card-header">
+                        <h3>Web Technologies</h3>
+                        <p>Building web applications</p>
+                        <i class="fas fa-globe subject-card-icon"></i>
+                    </div>
+                    <div class="subject-card-body">
+                        <div class="subject-meta">
+                            <span><i class="fas fa-file-pdf"></i> 14 Resources</span>
+                            <span><i class="fas fa-calendar-alt"></i> Updated: 2024</span>
+                        </div>
+                        <div class="subject-links">
+                            <a href="#" class="subject-link" onclick="showDownloadModal('Web Tech Complete Notes')">
+                                <i class="fas fa-file-pdf"></i> Complete Notes
+                            </a>
+                            <a href="#" class="subject-link" onclick="showDownloadModal('Web Tech PYQs')">
+                                <i class="fas fa-question-circle"></i> PYQs (2015-2024)
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Cyber Security -->
+                <div class="subject-card" data-category="core">
+                    <div class="subject-card-header">
+                        <h3>Cyber Security</h3>
+                        <p>Protecting computer systems</p>
+                        <i class="fas fa-shield-alt subject-card-icon"></i>
+                    </div>
+                    <div class="subject-card-body">
+                        <div class="subject-meta">
+                            <span><i class="fas fa-file-pdf"></i> 12 Resources</span>
+                            <span><i class="fas fa-calendar-alt"></i> Updated: 2024</span>
+                        </div>
+                        <div class="subject-links">
+                            <a href="#" class="subject-link" onclick="showDownloadModal('Cyber Security Complete Notes')">
+                                <i class="fas fa-file-pdf"></i> Complete Notes
+                            </a>
+                            <a href="#" class="subject-link" onclick="showDownloadModal('Cyber Security PYQs')">
+                                <i class="fas fa-question-circle"></i> PYQs (2015-2024)
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Cloud Computing -->
+                <div class="subject-card" data-category="ai-tech">
+                    <div class="subject-card-header">
+                        <h3>Cloud Computing</h3>
+                        <p>Internet-based computing</p>
+                        <i class="fas fa-cloud subject-card-icon"></i>
+                    </div>
+                    <div class="subject-card-body">
+                        <div class="subject-meta">
+                            <span><i class="fas fa-file-pdf"></i> 11 Resources</span>
+                            <span><i class="fas fa-calendar-alt"></i> Updated: 2024</span>
+                        </div>
+                        <div class="subject-links">
+                            <a href="#" class="subject-link" onclick="showDownloadModal('Cloud Computing Complete Notes')">
+                                <i class="fas fa-file-pdf"></i> Complete Notes
+                            </a>
+                            <a href="#" class="subject-link" onclick="showDownloadModal('Cloud Computing PYQs')">
+                                <i class="fas fa-question-circle"></i> PYQs (2015-2024)
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Internet of Things -->
+                <div class="subject-card" data-category="ai-tech">
+                    <div class="subject-card-header">
+                        <h3>Internet of Things</h3>
+                        <p>Connected device networks</p>
+                        <i class="fas fa-wifi subject-card-icon"></i>
+                    </div>
+                    <div class="subject-card-body">
+                        <div class="subject-meta">
+                            <span><i class="fas fa-file-pdf"></i> 9 Resources</span>
+                            <span><i class="fas fa-calendar-alt"></i> Updated: 2024</span>
+                        </div>
+                        <div class="subject-links">
+                            <a href="#" class="subject-link" onclick="showDownloadModal('IoT Complete Notes')">
+                                <i class="fas fa-file-pdf"></i> Complete Notes
+                            </a>
+                            <a href="#" class="subject-link" onclick="showDownloadModal('IoT PYQs')">
+                                <i class="fas fa-question-circle"></i> PYQs (2015-2024)
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- More subjects would be added here to reach 30+ -->
+            </div>
+        </section>
+        
+        <!-- Syllabus Section -->
+        <section id="syllabus" class="syllabus-section">
+            <div class="section-title">
+                <h2>BCECE LE <span>Syllabus</span></h2>
+                <p>Complete syllabus for all semesters of BCECE Lateral Entry Computer Engineering program</p>
+            </div>
+            
+            <div class="syllabus-categories">
+                <div class="syllabus-category">
+                    <h3>First Year Syllabus</h3>
+                    <ul class="syllabus-list">
+                        <li><a href="#" onclick="showDownloadModal('Engineering Mathematics Syllabus')">Engineering Mathematics</a></li>
+                        <li><a href="#" onclick="showDownloadModal('Engineering Physics Syllabus')">Engineering Physics</a></li>
+                        <li><a href="#" onclick="showDownloadModal('Engineering Chemistry Syllabus')">Engineering Chemistry</a></li>
+                        <li><a href="#" onclick="showDownloadModal('Programming in C Syllabus')">Programming in C</a></li>
+                        <li><a href="#" onclick="showDownloadModal('Basic Electrical Engineering Syllabus')">Basic Electrical Engineering</a></li>
+                        <li><a href="#" onclick="showDownloadModal('Engineering Graphics Syllabus')">Engineering Graphics</a></li>
+                    </ul>
+                </div>
+                
+                <div class="syllabus-category">
+                    <h3>Second Year Syllabus</h3>
+                    <ul class="syllabus-list">
+                        <li><a href="#" onclick="showDownloadModal('Data Structures Syllabus')">Data Structures</a></li>
+                        <li><a href="#" onclick="showDownloadModal('Digital Electronics Syllabus')">Digital Electronics</a></li>
+                        <li><a href="#" onclick="showDownloadModal('Computer Organization Syllabus')">Computer Organization</a></li>
+                        <li><a href="#" onclick="showDownloadModal('Discrete Mathematics Syllabus')">Discrete Mathematics</a></li>
+                        <li><a href="#" onclick="showDownloadModal('Object Oriented Programming Syllabus')">Object Oriented Programming</a></li>
+                        <li><a href="#" onclick="showDownloadModal('Theory of Computation Syllabus')">Theory of Computation</a></li>
+                    </ul>
+                </div>
+                
+                <div class="syllabus-category">
+                    <h3>Third Year Syllabus</h3>
+                    <ul class="syllabus-list">
+                        <li><a href="#" onclick="showDownloadModal('Database Management Systems Syllabus')">Database Management Systems</a></li>
+                        <li><a href="#" onclick="showDownloadModal('Operating Systems Syllabus')">Operating Systems</a></li>
+                        <li><a href="#" onclick="showDownloadModal('Computer Networks Syllabus')">Computer Networks</a></li>
+                        <li><a href="#" onclick="showDownloadModal('Software Engineering Syllabus')">Software Engineering</a></li>
+                        <li><a href="#" onclick="showDownloadModal('Web Technologies Syllabus')">Web Technologies</a></li>
+                        <li><a href="#" onclick="showDownloadModal('Algorithm Design Syllabus')">Algorithm Design</a></li>
+                    </ul>
+                </div>
+                
+                <div class="syllabus-category">
+                    <h3>Final Year Syllabus</h3>
+                    <ul class="syllabus-list">
+                        <li><a href="#" onclick="showDownloadModal('Artificial Intelligence Syllabus')">Artificial Intelligence</a></li>
+                        <li><a href="#" onclick="showDownloadModal('Machine Learning Syllabus')">Machine Learning</a></li>
+                        <li><a href="#" onclick="showDownloadModal('Cloud Computing Syllabus')">Cloud Computing</a></li>
+                        <li><a href="#" onclick="showDownloadModal('Internet of Things Syllabus')">Internet of Things</a></li>
+                        <li><a href="#" onclick="showDownloadModal('Cyber Security Syllabus')">Cyber Security</a></li>
+                        <li><a href="#" onclick="showDownloadModal('Project Work Syllabus')">Project Work</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 2rem;">
+                <a href="#" class="btn" onclick="showDownloadModal('Complete Syllabus Package')">
+                    <i class="fas fa-download"></i> Download Complete Syllabus
+                </a>
+            </div>
+        </section>
+        
+        <!-- PYQ Section -->
+        <section id="pyq" class="pyq-section">
+            <div class="section-title">
+                <h2>BCECE LE <span>Previous Year Questions</span></h2>
+                <p>Access previous year question papers organized by year and subject</p>
+            </div>
+            
+            <div class="pyq-years">
+                <div class="pyq-year">
+                    <a href="#" onclick="showDownloadModal('PYQs 2023')">2023 Papers</a>
+                </div>
+                <div class="pyq-year">
+                    <a href="#" onclick="showDownloadModal('PYQs 2022')">2022 Papers</a>
+                </div>
+                <div class="pyq-year">
+                    <a href="#" onclick="showDownloadModal('PYQs 2021')">2021 Papers</a>
+                </div>
+                <div class="pyq-year">
+                    <a href="#" onclick="showDownloadModal('PYQs 2020')">2020 Papers</a>
+                </div>
+                <div class="pyq-year">
+                    <a href="#" onclick="showDownloadModal('PYQs 2019')">2019 Papers</a>
+                </div>
+                <div class="pyq-year">
+                    <a href="#" onclick="showDownloadModal('PYQs 2018')">2018 Papers</a>
+                </div>
+                <div class="pyq-year">
+                    <a href="#" onclick="showDownloadModal('PYQs 2017')">2017 Papers</a>
+                </div>
+                <div class="pyq-year">
+                    <a href="#" onclick="showDownloadModal('PYQs 2016')">2016 Papers</a>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 2rem;">
+                <a href="#" class="btn" onclick="showDownloadModal('Complete PYQ Collection')">
+                    <i class="fas fa-download"></i> Download Complete PYQ Collection
+                </a>
+            </div>
+        </section>
+        
+        <!-- AI Resources Section -->
+        <section id="ai" class="ai-section">
+            <div class="container">
+                <div class="section-title">
+                    <h2>AI & <span>Emerging Technologies</span></h2>
+                    <p>Resources for cutting-edge technologies in computer engineering</p>
+                </div>
+                
+                <div class="ai-container">
+                    <div class="ai-card">
+                        <i class="fas fa-robot"></i>
+                        <h3>Artificial Intelligence</h3>
+                        <p>Comprehensive resources on AI fundamentals, neural networks, and applications in engineering.</p>
+                        <a href="#" class="btn" onclick="showDownloadModal('AI Resources')">
+                            <i class="fas fa-download"></i> Download Resources
+                        </a>
+                    </div>
+                    
+                    <div class="ai-card">
+                        <i class="fas fa-brain"></i>
+                        <h3>Machine Learning</h3>
+                        <p>Study materials covering ML algorithms, model training, and practical implementations.</p>
+                        <a href="#" class="btn" onclick="showDownloadModal('ML Resources')">
+                            <i class="fas fa-download"></i> Download Resources
+                        </a>
+                    </div>
+                    
+                    <div class="ai-card">
+                        <i class="fas fa-project-diagram"></i>
+                        <h3>Deep Learning</h3>
+                        <p>Resources on neural networks, CNN, RNN, and advanced deep learning techniques.</p>
+                        <a href="#" class="btn" onclick="showDownloadModal('Deep Learning Resources')">
+                            <i class="fas fa-download"></i> Download Resources
+                        </a>
+                    </div>
+                    
+                    <div class="ai-card">
+                        <i class="fas fa-chart-bar"></i>
+                        <h3>Data Science</h3>
+                        <p>Materials covering data analysis, visualization, and big data technologies.</p>
+                        <a href="#" class="btn" onclick="showDownloadModal('Data Science Resources')">
+                            <i class="fas fa-download"></i> Download Resources
+                        </a>
+                    </div>
+                    
+                    <div class="ai-card">
+                        <i class="fas fa-link"></i>
+                        <h3>Blockchain</h3>
+                        <p>Resources on blockchain fundamentals, smart contracts, and applications.</p>
+                        <a href="#" class="btn" onclick="showDownloadModal('Blockchain Resources')">
+                            <i class="fas fa-download"></i> Download Resources
+                        </a>
+                    </div>
+                    
+                    <div class="ai-card">
+                        <i class="fas fa-cloud"></i>
+                        <h3>Cloud Computing</h3>
+                        <p>Study materials on cloud architectures, services, and deployment models.</p>
+                        <a href="#" class="btn" onclick="showDownloadModal('Cloud Computing Resources')">
+                            <i class="fas fa-download"></i> Download Resources
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Featured Resources -->
+        <section class="featured-section" id="featured">
+            <div class="container">
+                <div class="section-title">
+                    <h2 style="color: white;">BCECE LE <span>Featured Resources</span></h2>
+                    <p style="color: #cbd5e1;">Hand-picked selection of our most valuable study materials for Lateral Entry students</p>
+                </div>
+                
+                <div class="featured-container">
+                    <div class="featured-card">
+                        <h3>BCECE LE Ultimate PYQ Collection</h3>
+                        <p>Comprehensive compilation of all previous year questions specifically for BCECE Lateral Entry from 2010-2023 with model answers.</p>
+                        <a href="#" class="btn btn-outline" style="color: white; border-color: white;" onclick="showDownloadModal('BCECE LE Ultimate PYQ Collection')">
+                            <i class="fas fa-download"></i> Download Now
+                        </a>
+                    </div>
+                    
+                    <div class="featured-card">
+                        <h3>BCECE LE Complete Notes Bundle</h3>
+                        <p>All subject notes in one package, professionally formatted and specifically tailored for Lateral Entry students.</p>
+                        <a href="#" class="btn btn-outline" style="color: white; border-color: white;" onclick="showDownloadModal('BCECE LE Complete Notes Bundle')">
+                            <i class="fas fa-download"></i> Download Now
+                        </a>
+                    </div>
+                    
+                    <div class="featured-card">
+                        <h3>BCECE LE AI & Tech Handbook</h3>
+                        <p>Comprehensive guide covering AI, ML, and emerging technologies with BCECE LE curriculum focus.</p>
+                        <a href="#" class="btn btn-outline" style="color: white; border-color: white;" onclick="showDownloadModal('BCECE LE AI & Tech Handbook')">
+                            <i class="fas fa-download"></i> Download Now
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- About Section -->
+        <section id="about">
+            <div class="section-title">
+                <h2>About <span>BCECE LE Portal</span></h2>
+                <p>Learn more about this resource and its developer</p>
+            </div>
+            
+            <div class="about-section">
+                <div class="about-content">
+                    <h2>About <span>BCECE LE Resources</span></h2>
+                    <p>This advanced portal provides comprehensive study materials specifically designed for BCECE Lateral Entry Computer Engineering students. Our collection includes Previous Year Questions (PYQs) from 2010-2023, detailed notes for all major subjects in the Lateral Entry curriculum, and cutting-edge resources on emerging technologies.</p>
+                    <p>The resources are carefully curated and organized to help Lateral Entry students bridge any knowledge gaps and prepare effectively for their exams. All materials are available in PDF format and can be downloaded for offline study.</p>
+                    <p>New materials are added regularly, and the content is reviewed by subject matter experts to ensure accuracy and relevance to the current BCECE LE curriculum.</p>
+                    
+                    <h3 style="margin-top: 2rem;">Key Features for BCECE LE</h3>
+                    <ul style="margin-left: 1.5rem; margin-bottom: 1rem;">
+                        <li>Special focus on Lateral Entry curriculum requirements</li>
+                        <li>12+ years of PYQs with solutions specifically for LE students</li>
+                        <li>Foundation subjects like Engineering Math and Technical English</li>
+                        <li>Core computer engineering subjects</li>
+                        <li>Cutting-edge AI and emerging technology resources</li>
+                        <li>Regular content updates aligned with BCECE LE syllabus</li>
+                    </ul>
+                </div>
+                
+                <div class="developer-card">
+                    <img src="https://via.placeholder.com/120" alt="Developer" class="developer-avatar">
+                    <h3>DeepSeek Developer</h3>
+                    <div class="developer-title">BCECE LE Specialist & Educator</div>
+                    <p>With specialized experience in BCECE Lateral Entry education, I created this portal to help LE students access quality study materials tailored to their unique curriculum needs.</p>
+                    
+                    <div class="developer-social">
+                        <a href="#"><i class="fab fa-github"></i></a>
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fas fa-envelope"></i></a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h3>BCECE LE Resources</h3>
+                    <ul class="footer-links">
+                        <li><a href="#subjects"><i class="fas fa-chevron-right"></i> All Subjects</a></li>
+                        <li><a href="#pyq"><i class="fas fa-chevron-right"></i> Previous Year Questions</a></li>
+                        <li><a href="#ai"><i class="fas fa-chevron-right"></i> AI Resources</a></li>
+                        <li><a href="#featured"><i class="fas fa-chevron-right"></i> Featured Materials</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-col">
+                    <h3>Quick Links</h3>
+                    <ul class="footer-links">
+                        <li><a href="#home"><i class="fas fa-chevron-right"></i> Home</a></li>
+                        <li><a href="#featured"><i class="fas fa-chevron-right"></i> Featured</a></li>
+                        <li><a href="#about"><i class="fas fa-chevron-right"></i> About</a></li>
+                        <li><a href="#" onclick="showDownloadModal('Contact Form')"><i class="fas fa-chevron-right"></i> Contact</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-col">
+                    <h3>BCECE LE Support</h3>
+                    <ul class="footer-links">
+                        <li><a href="#" onclick="showDownloadModal('Help Center')"><i class="fas fa-chevron-right"></i> LE Help Center</a></li>
+                        <li><a href="#" onclick="showDownloadModal('Report Issue')"><i class="fas fa-chevron-right"></i> Report Issue</a></li>
+                        <li><a href="#" onclick="showDownloadModal('Request Resource')"><i class="fas fa-chevron-right"></i> Request Resource</a></li>
+                        <li><a href="#" onclick="showDownloadModal('Feedback Form')"><i class="fas fa-chevron-right"></i> Feedback</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-col">
+                    <h3>Connect With Us</h3>
+                    <ul class="footer-links">
+                        <li><a href="#"><i class="fab fa-github"></i> GitHub</a></li>
+                        <li><a href="#"><i class="fab fa-linkedin"></i> LinkedIn</a></li>
+                        <li><a href="#"><i class="fab fa-twitter"></i> Twitter</a></li>
+                        <li><a href="https://t.me/BCECELEE2026"><i class="fab fa-telegram"></i> BCECE LE Group</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2023 BCECE Lateral Entry Computer Engineering Resources. All rights reserved.</p>
+                <p>Developed with <i class="fas fa-heart" style="color: #ef476f;"></i> specifically for BCECE LE students</p>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Back to Top Button -->
+    <a href="#" class="back-to-top" id="backToTop">
+        <i class="fas fa-arrow-up"></i>
+    </a>
+    
+    <!-- Download Modal -->
+    <div class="modal" id="downloadModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeDownloadModal()">&times;</span>
+            <h2 id="modalTitle">Download Resource</h2>
+            <p>Select your preferred option:</p>
+            
+            <div class="download-view-options">
+                <div class="download-view-btn" onclick="downloadFile()">
+                    <i class="fas fa-download"></i>
+                    <span>Download</span>
+                </div>
+                <div class="download-view-btn" onclick="viewFile()">
+                    <i class="fas fa-eye"></i>
+                    <span>View Online</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Login/Signup Modal -->
+    <div class="auth-modal" id="authModal">
+        <div class="auth-container">
+            <div class="auth-header">
+                <h2 id="authModalTitle">Welcome Back</h2>
+                <p>Access your BCECE LE resources</p>
+            </div>
+            
+            <div class="auth-tabs">
+                <div class="auth-tab active" id="loginTab">Login</div>
+                <div class="auth-tab" id="signupTab">Sign Up</div>
+            </div>
+            
+            <div class="auth-form">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" placeholder="Enter your email">
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter your password">
+                </div>
+                
+                <div class="form-group" id="confirmPasswordGroup" style="display: none;">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <input type="password" id="confirmPassword" placeholder="Confirm your password">
+                </div>
+                
+                <button type="submit" class="auth-btn" id="authSubmit">Login</button>
+                
+                <div class="auth-footer">
+                    <p id="authSwitch">Don't have an account? <a href="#" id="authSwitchLink">Sign Up</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Mobile Menu Toggle
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mainNav = document.getElementById('mainNav');
+        
+        mobileMenuBtn.addEventListener('click', () => {
+            mainNav.classList.toggle('active');
+        });
+        
+        // Close mobile menu when clicking on a link
+        document.querySelectorAll('nav a').forEach(link => {
+            link.addEventListener('click', () => {
+                mainNav.classList.remove('active');
+            });
+        });
+        
+        // Back to Top Button
+        const backToTopButton = document.getElementById('backToTop');
+        
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 300) {
+                backToTopButton.classList.add('visible');
+            } else {
+                backToTopButton.classList.remove('visible');
+            }
+        });
+        
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 100,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+        
+        // Filter functionality
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        
+        filterButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                // Remove active class from all buttons
+                filterButtons.forEach(btn => btn.classList.remove('active'));
+                
+                // Add active class to clicked button
+                button.classList.add('active');
+                
+                const filterValue = button.getAttribute('data-filter');
+                const subjectCards = document.querySelectorAll('.subject-card');
+                
+                subjectCards.forEach(card => {
+                    if (filterValue === 'all') {
+                        card.style.display = 'flex';
+                    } else {
+                        if (card.getAttribute('data-category') === filterValue) {
+                            card.style.display = 'flex';
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    }
+                });
+            });
+        });
+        
+        // Set active nav link based on scroll position
+        const sections = document.querySelectorAll('section');
+        const navLinks = document.querySelectorAll('nav a');
+        
+        window.addEventListener('scroll', () => {
+            let current = '';
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                
+                if (pageYOffset >= sectionTop - 150) {
+                    current = section.getAttribute('id');
+                }
+            });
+            
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.classList.add('active');
+                }
+            });
+        });
+        
+        // Simple search functionality
+        const searchInput = document.querySelector('.search-input');
+        
+        searchInput.addEventListener('input', () => {
+            const searchTerm = searchInput.value.toLowerCase();
+            const subjectCards = document.querySelectorAll('.subject-card');
+            
+            subjectCards.forEach(card => {
+                const title = card.querySelector('h3').textContent.toLowerCase();
+                const description = card.querySelector('p').textContent.toLowerCase();
+                
+                if (title.includes(searchTerm) || description.includes(searchTerm)) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+        
+        // Download Modal Functions
+        let currentDownloadTitle = '';
+        
+        function showDownloadModal(title) {
+            currentDownloadTitle = title;
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('downloadModal').style.display = 'flex';
+        }
+        
+        function closeDownloadModal() {
+            document.getElementById('downloadModal').style.display = 'none';
+        }
+        
+        function downloadFile() {
+            // In a real implementation, this would link to actual files
+            alert(`Downloading: ${currentDownloadTitle}`);
+            closeDownloadModal();
+        }
+        
+        function viewFile() {
+            // In a real implementation, this would open a PDF viewer
+            alert(`Opening: ${currentDownloadTitle} in viewer`);
+            closeDownloadModal();
+        }
+        
+        // Close modal when clicking outside
+        window.addEventListener('click', (event) => {
+            if (event.target === document.getElementById('downloadModal')) {
+                closeDownloadModal();
+            }
+            if (event.target === document.getElementById('authModal')) {
+                closeAuthModal();
+            }
+        });
+
+        // Add animation to elements when they come into view
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('fade-in');
+                }
+            });
+        }, observerOptions);
+
+        // Observe all section elements
+        document.querySelectorAll('section').forEach(section => {
+            observer.observe(section);
+        });
+    
+    </script>
+</body>
+</html>
